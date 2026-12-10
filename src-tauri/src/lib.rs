@@ -991,6 +991,8 @@ async fn set_app_language(
   }
   let english = match language.as_str() {
     "en" => true,
+    // Indonesian has no native tray/notification strings yet; fall back to English.
+    "id" => true,
     "zh-CN" => false,
     _ => return Err("Unsupported app language".to_string()),
   };
