@@ -1,22 +1,37 @@
 import { english } from "./locales/en";
+import { indonesian } from "./locales/id";
 
-export type AppLanguage = "zh-CN" | "en";
+export type AppLanguage = "zh-CN" | "en" | "id";
 
 const LANGUAGE_STORAGE_KEY = "maam_language";
-const translations: Readonly<Record<string, string>> = english;
+
+const translationsByLanguage: Readonly<
+  Record<Exclude<AppLanguage, "zh-CN">, Readonly<Record<string, string>>>
+> = {
+  en: english,
+  id: indonesian,
+};
+
+function appTitle(next: AppLanguage): string {
+  if (next === "en") return "叠号 · AI Account Manager";
+  if (next === "id") return "Stacking · AI Account Manager";
+  return "叠号";
+}
 
 function loadLanguage(): AppLanguage {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === "zh-CN" || saved === "en") return saved;
+    if (saved === "zh-CN" || saved === "en" || saved === "id") return saved;
   } catch {
   }
-  return /^zh(?:-|$)/i.test(navigator.language) ? "zh-CN" : "en";
+  if (/^zh(?:-|$)/i.test(navigator.language)) return "zh-CN";
+  if (/^id(?:-|$)/i.test(navigator.language)) return "id";
+  return "en";
 }
 
 let language = loadLanguage();
 document.documentElement.lang = language;
-document.title = language === "en" ? "叠号 · AI Account Manager" : "叠号";
+document.title = appTitle(language);
 
 export function getLanguage(): AppLanguage {
   return language;
@@ -25,7 +40,7 @@ export function getLanguage(): AppLanguage {
 export function setLanguage(next: AppLanguage): void {
   language = next;
   document.documentElement.lang = next;
-  document.title = next === "en" ? "叠号 · AI Account Manager" : "叠号";
+  document.title = appTitle(next);
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
   } catch {
@@ -51,12 +66,14 @@ function interpolate(message: string, values: MessageValue[]): string {
 }
 
 export function t(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? translations[source] : source;
+  const dict = language === "zh-CN" ? undefined : translationsByLanguage[language];
+  const message = dict && Object.hasOwn(dict, source) ? dict[source] : source;
   return interpolate(message, values);
 }
 
 export function tHtml(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? escapeHtml(translations[source]) : source;
+  const dict = language === "zh-CN" ? undefined : translationsByLanguage[language];
+  const message = dict && Object.hasOwn(dict, source) ? escapeHtml(dict[source]) : source;
   return interpolate(message, values);
 }
 
@@ -375,6 +392,319 @@ const BACKEND_EXACT_EN: Readonly<Record<string, string>> = {
   "拉取订阅超时，请检查网络连接或代理设置": "Subscription fetch timed out. Check your network connection or proxy settings.",
 };
 
+const BACKEND_EXACT_ID: Readonly<Record<string, string>> = {
+  "每日上限": "Batas harian",
+  "每月上限": "Batas bulanan",
+  "周限额": "Batas mingguan",
+  "5小时限额": "Batas 5 jam",
+  "5小时": "5 jam",
+  "每日": "Harian",
+  "月上限": "Bulanan",
+  "额外": "Tambahan",
+  "额外的使用额度": "Kuota penggunaan tambahan",
+  "额外额度": "Kuota tambahan",
+  "基础额度": "Kuota dasar",
+  "免费额度": "Kuota gratis",
+  "订阅版": "Berlangganan",
+  "赠送版": "Bonus",
+  "免费版": "Gratis",
+  "无限额度": "Tanpa batas",
+  "额度充足": "Kuota mencukupi",
+  "额度偏低": "Kuota menipis",
+  "额度已用尽": "Kuota habis",
+  "已用尽": "Habis",
+  "已满": "Penuh",
+  "用尽": "Habis",
+  "已限额": "Dibatasi",
+  "从不过期": "Tidak pernah kedaluwarsa",
+  "正在同步额度…": "Menyinkronkan kuota…",
+  "协议已连接": "Terhubung",
+  "Dot 已连接": "Dot terhubung",
+  "ChatGPT Dot 原生通道": "Protokol ChatGPT Dot",
+  "ChatGPT 订阅": "Paket ChatGPT",
+  "Hark 额度": "Kuota Hark",
+  "Hark 用量": "Penggunaan Hark",
+  "小豆额度": "Kuota Xiaodou",
+  "即将重置": "Segera direset",
+  "Credits 可用": "Credits tersedia",
+  "Credits 无限": "Credits tanpa batas",
+  "正常": "Normal",
+  "可用": "Tersedia",
+  "套餐": "Paket",
+  "今日": "Hari ini",
+  "周": "Mingguan",
+  "云端连接测试通过": "Koneksi cloud terverifikasi",
+  "WebDAV 连接测试通过": "Koneksi WebDAV terverifikasi",
+  "已手动加密上传至云端": "Terenkripsi & diunggah ke cloud",
+  "已从云端拉取并合并": "Ditarik dan digabung dari cloud",
+  "自动静默同步完成": "Sinkronisasi otomatis selesai",
+  "登录态变更已自动同步至云端": "Pembaruan sesi tersinkron ke cloud",
+  "自动同步已关闭": "Sinkronisasi otomatis mati",
+  "云端尚无备份，变更后将自动创建": "Belum ada cadangan cloud; dibuat otomatis setelah ada perubahan",
+  "Cue 登录成功，已接入原生协议通道": "Cue masuk lewat protokol langsung",
+  "Hark Google 登录成功，正在打开账号…": "Masuk Hark Google berhasil. Membuka akun…",
+  "已同步 ChatGPT Dot 协议状态与额度信息": "Status & kuota ChatGPT Dot tersinkron",
+  "已同步 Hark 轻量协议状态与额度": "Status & kuota Hark tersinkron",
+  "已同步 Muse 轻量协议状态与额度": "Status & kuota Muse tersinkron",
+  "已同步小豆协议状态与额度": "Status & kuota Xiaodou tersinkron",
+  "已通过 Cookie 更新账号登录态并刷新页面": "Sesi diperbarui lewat cookie, halaman dimuat ulang",
+  "已通过 Cookie 更新账号登录态，点击账号即可加载": "Sesi diperbarui lewat cookie. Klik akun untuk memuat",
+  "已通过 Cookie 更新账号登录态，点击账号即可进入": "Sesi diperbarui lewat cookie. Klik akun untuk membuka",
+  "已通过 Cookie 添加一个账号": "Akun ditambahkan lewat cookie",
+  "已保存并启用全局前置线路中转代理": "Proxy relay global disimpan & diaktifkan",
+  "已关闭全局前置线路中转代理": "Proxy relay global dimatikan",
+  "已开启协议抓包诊断：请在账号页面触发一次授权点击或文件上传，再到设置中导出抓包": "Diagnostik paket diaktifkan. Picu klik otorisasi atau unggahan, lalu ekspor dari Pengaturan.",
+  "已关闭协议抓包诊断": "Diagnostik paket dimatikan",
+  "已在应用内打开 Google 授权弹窗，完成授权后将自动返回…": "Popup masuk Google dibuka. Kembali otomatis setelah selesai…",
+  "已在系统浏览器打开 Google 授权页；完成授权后本页连接器状态会自动同步（如回调页提示登录，请在系统浏览器登录同一 Muse 账号）": "Masuk Google dibuka di browser sistem. Masuk ke akun Muse yang sama agar tersinkron otomatis.",
+  "Google OAuth 按政策禁止内嵌 WebView，请使用邮箱、手机号登录，或点击账号设置使用「导入 Cookie」载入系统浏览器登录态": "Google OAuth memblokir WebView tertanam. Masuk dengan email/telepon atau impor cookie di Pengaturan Akun.",
+  "已在系统浏览器打开站点，登录后可在账号设置导入 Cookie": "Situs dibuka di browser Anda. Masuk di sana, lalu impor cookie di Pengaturan Akun.",
+  "Google OAuth 按政策需使用系统浏览器，请使用邮箱/手机号登录，或在账号设置中通过「导入 Cookie」载入登录态": "Google OAuth butuh browser sistem. Masuk dengan email/telepon atau impor cookie di Pengaturan Akun.",
+  "OpenAI 浏览器授权等待超时（10 分钟），可重新点击登录": "Masuk browser OpenAI kehabisan waktu (10 menit). Coba masuk lagi.",
+  "该账号正在清理本地资料，请稍后重试或重新创建": "Data lokal akun masih dibersihkan. Coba lagi nanti atau buat ulang.",
+  "账号归属核对失败，已回到管理页": "Pemeriksaan kepemilikan akun gagal; kembali ke pengelola.",
+  "上次已提交账号的系统 Profile 已丢失，已停留在管理页": "Profil sistem akun tersimpan hilang; tetap di pengelola.",
+  "上次已提交账号的 Windows WebView2 资料目录缺失，已停留在管理页": "Folder profil WebView2 Windows tersimpan hilang; tetap di pengelola.",
+  "上次记录的账号键不存在或已清理，已回到管理页": "Akun aktif terakhir tidak ada lagi; kembali ke pengelola.",
+  "HTTP 端点认证失败（401/403），请检查认证头与令牌": "Autentikasi endpoint HTTP gagal (401/403). Periksa header autentikasi & token.",
+  "HTTP 端点认证失败（401/403）": "Autentikasi endpoint HTTP gagal (401/403)",
+  "远端尚无备份文件（404）": "File cadangan jarak jauh tidak ditemukan (404)",
+  "远端 HTTP 备份内容为空": "Cadangan HTTP jarak jauh kosong",
+  "远端 HTTP 备份体积超出限制": "Cadangan HTTP jarak jauh melebihi batas ukuran",
+  "HTTP 同步端点连接成功，已检测到远端加密备份": "Endpoint sinkronisasi HTTP terhubung; cadangan terenkripsi jarak jauh ditemukan",
+  "HTTP 同步端点连通（远端尚无备份，可点击上传创建）": "Endpoint sinkronisasi HTTP terjangkau (belum ada cadangan jarak jauh; klik unggah untuk membuat)",
+  "Cloudflare 槽位访问口令不匹配（401/403）": "Token akses slot Cloudflare tidak cocok (401/403)",
+  "Cloudflare 槽位尚无备份文件（404）": "Tidak ada cadangan di slot Cloudflare (404)",
+  "Cloudflare 槽位内容为空": "Isi slot Cloudflare kosong",
+  "Cloudflare 槽位体积超出限制": "Muatan slot Cloudflare melebihi batas ukuran",
+  "同步包超过 Cloudflare Worker 大小上限": "Paket sinkronisasi melebihi batas ukuran Cloudflare Worker",
+  "GitHub Token 无效或缺少 gist 权限": "GitHub Token tidak valid atau tanpa izin gist",
+  "GitHub Token 无效或已过期": "GitHub Token tidak valid atau kedaluwarsa",
+  "GitHub 认证失败或缺少 gist 权限（401/403）": "Autentikasi GitHub gagal atau tanpa izin gist (401/403)",
+  "GitHub Token 无效或无权读取该 Gist（401/403）": "GitHub Token tidak valid atau tidak bisa membaca Gist (401/403)",
+  "找不到指定的 GitHub Gist（404）": "GitHub Gist tidak ditemukan (404)",
+  "找不到指定的 Gist ID（404），可留空以便上传时自动创建私有 Gist": "Gist ID tidak ditemukan (404). Kosongkan agar Gist privat dibuat otomatis saat unggah.",
+  "找不到指定的 Gist ID（404），请清空 Gist ID 以重新自动创建私有 Gist": "Gist ID tidak ditemukan (404). Hapus Gist ID agar Gist privat dibuat otomatis.",
+  "尚未绑定 GitHub Gist ID，请先从源设备上传或填写已有 Gist ID": "GitHub Gist ID belum terikat. Unggah dulu dari perangkat sumber atau isi Gist ID yang ada.",
+  "尚未绑定 GitHub Gist ID，请先在源设备上传或填写 Gist ID": "GitHub Gist ID belum terikat. Unggah dulu dari perangkat sumber atau isi Gist ID yang ada.",
+  "请填写有效的 GitHub Token（需包含 gist 权限）": "Masukkan GitHub Token yang valid (dengan izin gist)",
+  "请填写 GitHub Token（需具备 gist 权限）": "Masukkan GitHub Token (dengan izin gist)",
+  "请填写 GitHub Token": "Masukkan GitHub Token",
+  "Cloudflare 槽位访问口令至少需要 8 个字符": "Token akses Cloudflare minimal 8 karakter",
+  "Cloudflare 槽位名仅支持 1~64 位字母、数字、下划线或连字符": "ID slot Cloudflare hanya mendukung 1–64 karakter alfanumerik, _ atau -",
+  "正在连接下载服务器...": "Menghubungkan ke server unduhan…",
+  "正在下载安装包...": "Mengunduh installer…",
+  "正在校验安装包完整性...": "Memverifikasi integritas installer…",
+  "安装包 SHA-256 校验失败，请重试": "Verifikasi SHA-256 installer gagal. Coba lagi.",
+  "更新包 SHA-256 校验失败，请重试": "Verifikasi SHA-256 paket pembaruan gagal. Coba lagi.",
+  "请先开启“允许安装未知来源应用”，开启后返回再次点击安装": "Aktifkan \"Instal aplikasi tak dikenal\" di pengaturan, lalu kembali dan ketuk Instal lagi.",
+  "已调起系统安装器，请按提示完成覆盖更新": "Installer sistem dibuka. Ikuti petunjuk untuk memperbarui.",
+  "已有更新任务正在进行中": "Tugas pembaruan sudah berjalan",
+  "当前仓库尚未发布任何 GitHub Release 版本。": "Belum ada GitHub Release yang diterbitkan.",
+  "已下载更新包并打开文件": "Pembaruan diunduh dan dibuka",
+  "已启动安装程序，正在退出并完成替换...": "Installer diluncurkan, keluar untuk memperbarui…",
+  "已在 Safari 打开新版 IPA 下载地址，下载后请通过自签工具覆盖安装": "URL IPA baru dibuka di Safari. Instal lewat alat sideloading Anda.",
+  "已打开 DMG 镜像，请将应用拖入 Applications 完成覆盖安装": "Image DMG dibuka. Seret aplikasi ke Applications untuk memperbarui.",
+  "Cue 会话有效": "Sesi Cue aktif",
+  "Cue 用户登录态无效": "Sesi Cue tidak valid",
+  "Cue 未找到可用 Agent 会话": "Tidak ada sesi agen Cue yang tersedia",
+  "Cue Agent 返回错误": "Agen Cue mengembalikan error",
+  "Cue 未返回有效回复": "Cue tidak mengembalikan balasan yang valid",
+  "ChatGPT Dot 鉴权已过期，请重新登录": "Autentikasi ChatGPT Dot kedaluwarsa. Masuk lagi.",
+  "ChatGPT 当前未登录，请重新授权登录": "ChatGPT belum masuk. Otorisasi lagi.",
+  "ChatGPT 触发风控验证，请切回网页端窗口手动完成验证": "ChatGPT memicu verifikasi. Beralih ke tampilan web untuk menyelesaikannya.",
+  "Hark 会话无效": "Sesi Hark tidak valid",
+  "Hark 未登录": "Hark belum masuk",
+  "Hark 登录已过期": "Masuk Hark kedaluwarsa",
+  "Muse 会话未登录": "Muse belum masuk",
+  "Muse 登录已过期": "Masuk Muse kedaluwarsa",
+  "Muse CVM 机密实例需走网页端": "Instance CVM Muse butuh tampilan web",
+  "Muse VM 暂未分配，回退 WebView": "VM Muse belum siap; kembali ke WebView",
+  "小豆登录态已失效，请重新登录或导入 Cookie": "Sesi Xiaodou kedaluwarsa. Masuk lagi atau impor cookie.",
+  "小豆未返回有效文本内容": "Xiaodou mengembalikan teks kosong",
+  "小豆流式回复失败": "Balasan streaming Xiaodou gagal",
+  "缺少 Hark 登录 Cookie": "Cookie masuk Hark tidak ada",
+  "缺少小豆（豆包）登录 Cookie": "Cookie masuk Xiaodou (Doubao) tidak ada",
+  "所选代理池内没有可用节点（如已勾选订阅节点请先保存代理池）": "Tidak ada node tersedia di pool proxy terpilih (simpan pool dulu jika memakai node langganan)",
+  "当前平台不支持内置 sing-box 二级链式代理测试": "Pengujian proxy berantai sing-box tidak didukung di platform ini",
+  "仅账号管理页可以拉取云端同步": "Hanya halaman Pengelola Akun yang dapat menarik sinkronisasi cloud",
+  "仅账号管理页可以生成云同步配置二维码": "Hanya halaman Pengelola Akun yang dapat membuat kode QR konfigurasi sinkronisasi cloud",
+  "仅账号管理页可以导入云同步配置": "Hanya halaman Pengelola Akun yang dapat mengimpor konfigurasi sinkronisasi cloud",
+  "仅账号管理页可以保存云端同步配置": "Hanya halaman Pengelola Akun yang dapat menyimpan konfigurasi sinkronisasi cloud",
+  "仅账号管理页可以测试云端连接": "Hanya halaman Pengelola Akun yang dapat menguji koneksi cloud",
+  "仅账号管理页可以推送云端同步": "Hanya halaman Pengelola Akun yang dapat mendorong sinkronisasi cloud",
+  "仅账号管理页可以配置浏览器伴侣": "Hanya halaman Pengelola Akun yang dapat mengatur pendamping browser",
+  "仅账号管理页可以打开浏览器扩展目录": "Hanya halaman Pengelola Akun yang dapat membuka folder ekstensi browser",
+  "仅账号管理页可以预热账号": "Hanya halaman Pengelola Akun yang dapat memanaskan akun",
+  "仅账号管理页可以批量切换轻量模式": "Hanya halaman Pengelola Akun yang dapat mengalihkan mode ringan secara massal",
+  "当前没有需要切换的账号": "Tidak ada akun yang perlu dialihkan",
+  "仅账号管理页可以读取媒体缓存": "Hanya halaman Pengelola Akun yang dapat membaca media cache",
+  "仅账号管理页可以保存附件": "Hanya halaman Pengelola Akun yang dapat menyimpan lampiran",
+  "仅账号管理页可以保存消息通道配置": "Hanya halaman Pengelola Akun yang dapat menyimpan pengaturan kanal pesan",
+  "仅账号管理页可以删除消息通道": "Hanya halaman Pengelola Akun yang dapat menghapus kanal pesan",
+  "仅账号管理页可以查看消息通道状态": "Hanya halaman Pengelola Akun yang dapat melihat status kanal pesan",
+  "仅账号管理页可以发起微信扫码绑定": "Hanya halaman Pengelola Akun yang dapat memulai masuk WeChat lewat kode QR",
+  "仅账号管理页可以轮询微信扫码状态": "Hanya halaman Pengelola Akun yang dapat memeriksa status masuk WeChat lewat kode QR",
+  "仅账号管理页可以保存笔记": "Hanya halaman Pengelola Akun yang dapat menyimpan catatan",
+  "仅账号管理页可以删除笔记": "Hanya halaman Pengelola Akun yang dapat menghapus catatan",
+  "仅账号管理页可以导出笔记": "Hanya halaman Pengelola Akun yang dapat mengekspor catatan",
+  "仅账号管理页可以切换 AI 笔记本权限": "Hanya halaman Pengelola Akun yang dapat mengubah izin notebook AI",
+  "仅账号管理页可以处理 AI 笔记请求": "Hanya halaman Pengelola Akun yang dapat memproses tindakan catatan AI",
+  "仅账号管理页可以撤销 AI 笔记操作": "Hanya halaman Pengelola Akun yang dapat membatalkan tindakan catatan AI",
+  "仅账号管理页可以处理群聊授权": "Hanya halaman Pengelola Akun yang dapat memproses persetujuan grup",
+  "仅账号管理页可以查看浏览器伴侣状态": "Hanya halaman Pengelola Akun yang dapat melihat status pendamping browser",
+  "外部消息通道仅支持桌面端": "Kanal pesan eksternal hanya untuk desktop",
+  "微信 iLink 通道仅支持桌面端": "Kanal WeChat iLink hanya untuk desktop",
+  "浏览器伴侣仅支持桌面端": "Pendamping browser hanya untuk desktop",
+  "无效的缓存文件名": "Nama file cache tidak valid",
+  "缓存媒体文件不存在": "File media cache tidak ditemukan",
+  "缓存文件体积过大，请使用保存功能到本地查看": "File cache terlalu besar untuk pratinjau; gunakan Simpan untuk membuka secara lokal",
+  "当前平台暂不支持保存到下载目录": "Menyimpan ke Unduhan tidak didukung di platform ini",
+  "缓存文件已被清理或不存在": "File cache sudah dibersihkan atau tidak ada",
+  "仅账号管理页可以刷新代理会话": "Hanya halaman Pengelola Akun yang dapat memutar sesi proxy",
+  "仅账号管理页可以登录自建同步服务": "Hanya halaman Pengelola Akun yang dapat masuk ke sinkronisasi self-hosted",
+  "仅账号管理页可以查看已登录设备": "Hanya halaman Pengelola Akun yang dapat melihat perangkat yang masuk",
+  "仅账号管理页可以踢出同步设备": "Hanya halaman Pengelola Akun yang dapat mengeluarkan perangkat sinkronisasi",
+  "仅账号管理页可以退出自建同步登录": "Hanya halaman Pengelola Akun yang dapat keluar dari sinkronisasi self-hosted",
+  "仅账号管理页可以拉取实时消息": "Hanya halaman Pengelola Akun yang dapat menarik pesan real-time",
+  "请先登录或注册自建同步账号": "Masuk atau daftar dulu ke akun sinkronisasi self-hosted",
+  "请先登录自建同步账号": "Masuk dulu ke sinkronisasi self-hosted",
+  "自建同步地址格式无效": "URL server sinkronisasi self-hosted tidak valid",
+  "自建同步协议无效": "Protokol sinkronisasi self-hosted tidak valid",
+  "自建同步连接成功，已检测到远端加密快照": "Sinkronisasi self-hosted terhubung; snapshot terenkripsi jarak jauh ditemukan",
+  "自建同步连通（远端尚无快照，可点击上传或发送消息创建）": "Sinkronisasi self-hosted terjangkau (belum ada snapshot jarak jauh)",
+  "自建同步服务账号连接成功": "Akun sinkronisasi self-hosted terhubung",
+  "自建同步登录已失效，请重新登录": "Sesi sinkronisasi self-hosted kedaluwarsa. Masuk lagi",
+  "自建同步服务未保存云端快照（404）": "Tidak ada snapshot tersimpan di server sinkronisasi self-hosted (404)",
+  "自建同步快照内容为空": "Snapshot sinkronisasi self-hosted kosong",
+  "自建同步快照体积超出限制": "Snapshot sinkronisasi self-hosted melebihi batas ukuran",
+  "实时消息已是最新": "Pesan real-time sudah terbaru",
+  "已退出自建同步账号": "Keluar dari sinkronisasi self-hosted",
+  "尚未配置自建同步加密口令": "Frasa sandi sinkronisasi self-hosted belum diatur",
+  "自建同步服务地址格式无效": "URL server sinkronisasi self-hosted tidak valid",
+  "自建同步服务协议无效": "Protokol server sinkronisasi self-hosted tidak valid",
+  "访问令牌包含非法换行符": "Token akses mengandung jeda baris yang tidak diizinkan",
+  "用户名需为 3~64 个字符": "Nama pengguna harus 3–64 karakter",
+  "用户名仅支持字母、数字及 . _ - @": "Nama pengguna hanya mendukung huruf, angka, dan . _ - @",
+  "登录密码长度需为 6~256 个字符": "Kata sandi harus 6–256 karakter",
+  "密码长度需在 6~256 个字符之间": "Kata sandi harus antara 6 dan 256 karakter",
+  "注册失败": "Pendaftaran gagal",
+  "登录失败": "Masuk gagal",
+  "解析自建同步登录响应失败": "Gagal mengurai respons masuk sinkronisasi self-hosted",
+  "自建同步登录状态已失效，请重新登录": "Sesi sinkronisasi self-hosted kedaluwarsa. Masuk lagi",
+  "自建同步登录已失效或被下线，请重新登录": "Sesi sinkronisasi self-hosted kedaluwarsa atau dicabut. Masuk lagi",
+  "获取设备列表失败": "Gagal mengambil daftar perangkat",
+  "解析设备列表响应失败": "Gagal mengurai respons daftar perangkat",
+  "目标设备 ID 无效": "ID perangkat target tidak valid",
+  "未找到目标设备": "Perangkat target tidak ditemukan",
+  "下线设备失败": "Gagal mengeluarkan perangkat",
+  "自建同步服务不可达": "Server sinkronisasi self-hosted tidak terjangkau",
+  "自建同步服务连通，尚未登录（当前开放注册，请先注册或登录账号）": "Sinkronisasi self-hosted terjangkau, belum masuk (pendaftaran terbuka; daftar atau masuk dulu)",
+  "自建同步服务连通，尚未登录（请用已有账号密码登录）": "Sinkronisasi self-hosted terjangkau, belum masuk (masuk dengan akun yang ada)",
+  "测试自建同步失败": "Gagal menguji sinkronisasi self-hosted",
+  "自建同步账号已就绪（尚无快照，上传后将自动同步）": "Sinkronisasi self-hosted siap (belum ada snapshot; terunggah otomatis setelah ada perubahan)",
+  "云端快照已被其他设备更新，请先拉取一次再上传": "Snapshot cloud diperbarui perangkat lain. Tarik dulu sebelum mengunggah",
+  "云端快照已被其他设备更新，请先拉取合并后重试": "Snapshot cloud diperbarui perangkat lain. Tarik & gabung dulu sebelum mencoba lagi",
+  "上传快照到自建服务失败": "Gagal mengunggah snapshot ke server self-hosted",
+  "从自建服务拉取快照失败": "Gagal menarik snapshot dari server self-hosted",
+  "解析自建服务快照失败": "Gagal mengurai snapshot self-hosted",
+  "自建同步服务尚无云端快照": "Belum ada snapshot cloud di server sinkronisasi self-hosted",
+  "推送增量事件失败": "Gagal mendorong event inkremental",
+  "拉取增量事件失败": "Gagal menarik event inkremental",
+  "解析自建服务增量事件失败": "Gagal mengurai event inkremental self-hosted",
+  "同步附件 SHA-256 标识无效": "SHA-256 lampiran sinkronisasi tidak valid",
+  "上传加密附件失败": "Gagal mengunggah lampiran terenkripsi",
+  "云端暂未同步该附件（请先在原设备上传同步）": "Lampiran belum tersinkron ke cloud (sinkronkan dulu dari perangkat asal)",
+  "下载加密附件失败": "Gagal mengunduh lampiran terenkripsi",
+  "同步附件哈希校验失败": "Verifikasi hash lampiran tersinkron gagal",
+  "注册邀请码无效": "Kode undangan pendaftaran tidak valid",
+  "服务端已关闭注册": "Pendaftaran ditutup di server",
+  "已存在管理员账号，服务端已自动关闭公开注册": "Akun admin sudah ada; pendaftaran publik otomatis ditutup",
+  "用户名已存在": "Nama pengguna sudah ada",
+  "用户名或密码错误": "Nama pengguna atau kata sandi salah",
+  "缺少访问令牌": "Token akses tidak ada",
+  "登录令牌已失效或设备已被下线": "Token akses kedaluwarsa atau perangkat dicabut",
+  "快照密文不能为空": "Ciphertext snapshot tidak boleh kosong",
+  "快照体积超出服务端限制": "Snapshot melebihi batas ukuran server",
+  "事件列表不能为空": "Daftar event tidak boleh kosong",
+  "事件字段无效或超出大小限制": "Payload event tidak valid atau melebihi batas ukuran",
+  "单次最多提交 200 条增量事件": "Maksimal 200 event inkremental per batch",
+  "Blob 内容不能为空": "Konten Blob tidak boleh kosong",
+  "Blob 标识必须为 64 位小写十六进制 SHA-256": "ID Blob harus 64 karakter hex SHA-256 huruf kecil",
+  "Blob 超出体积限制": "Blob melebihi batas ukuran",
+  "内容 SHA-256 与路径不一致": "SHA-256 konten tidak cocok dengan path",
+  "未找到目标 Blob": "Blob target tidak ditemukan",
+  "保存 Blob 失败": "Gagal menyimpan Blob",
+  "写入 Blob 失败": "Gagal menulis Blob",
+  "创建 Blob 目录失败": "Gagal membuat direktori Blob",
+  "写入快照失败": "Gagal menulis snapshot",
+  "提交事件失败": "Gagal meng-commit event",
+  "提交失败": "Commit gagal",
+  "读取事件失败": "Gagal membaca event",
+  "读取请求体失败": "Gagal membaca body permintaan",
+  "请求体积超出服务端限制": "Body permintaan melebihi batas ukuran server",
+  "JSON 格式无效": "Format JSON tidak valid",
+  "JSON 解析失败": "Gagal mengurai JSON",
+  "未知接口路径": "Path endpoint tidak dikenal",
+  "服务内部繁忙": "Server sibuk secara internal",
+  "服务繁忙": "Server sibuk",
+  "数据库读取失败": "Gagal membaca database",
+  "事务开启失败": "Gagal memulai transaksi database",
+  "创建用户失败": "Gagal membuat pengguna",
+  "签发设备令牌失败": "Gagal menerbitkan token perangkat",
+  "查询失败": "Kueri gagal",
+  "查询设备失败": "Gagal mengueri perangkat",
+  "Muse 审批 ID 格式无效": "Format ID persetujuan Muse tidak valid",
+  "网页会话收到新回复": "Balasan baru diterima di sesi web",
+  "同步时上轮回复未完成": "Balasan sebelumnya belum selesai saat sinkronisasi",
+  "初始化事件密钥派生失败": "Gagal menginisialisasi derivasi kunci event",
+  "初始化事件加密器失败": "Gagal menginisialisasi cipher event",
+  "加密增量事件失败": "Gagal mengenkripsi event inkremental",
+  "增量事件密文格式无效": "Format ciphertext event inkremental tidak valid",
+  "不支持的增量事件加密版本": "Versi enkripsi event inkremental tidak didukung",
+  "增量事件 salt 损坏": "Salt event inkremental rusak",
+  "增量事件 nonce 损坏": "Nonce event inkremental rusak",
+  "增量事件密文损坏": "Ciphertext event inkremental rusak",
+  "增量事件加密参数长度无效": "Panjang parameter cipher event inkremental tidak valid",
+  "初始化事件解密器失败": "Gagal menginisialisasi dekriptor event",
+  "同步口令不匹配或增量事件已损坏": "Frasa sandi tidak cocok atau event inkremental rusak",
+  "解析增量事件内容失败": "Gagal mengurai payload event inkremental",
+  "附件内容为空": "Konten lampiran kosong",
+  "附件体积超出 14MB 同步上限": "Ukuran lampiran melebihi batas sinkronisasi 14MB",
+  "初始化附件加密器失败": "Gagal menginisialisasi cipher lampiran",
+  "加密附件失败": "Gagal mengenkripsi lampiran",
+  "同步附件密文格式无效": "Format ciphertext lampiran sinkronisasi tidak valid",
+  "不支持的同步附件加密版本": "Versi enkripsi lampiran sinkronisasi tidak didukung",
+  "同步附件 salt 损坏": "Salt lampiran sinkronisasi rusak",
+  "同步附件 nonce 损坏": "Nonce lampiran sinkronisasi rusak",
+  "同步附件密文损坏": "Ciphertext lampiran sinkronisasi rusak",
+  "同步附件加密参数长度无效": "Panjang parameter cipher lampiran sinkronisasi tidak valid",
+  "初始化附件解密器失败": "Gagal menginisialisasi dekriptor lampiran",
+  "同步口令不匹配或附件密文已损坏": "Frasa sandi tidak cocok atau ciphertext lampiran rusak",
+  "绑定的代理池或指定节点不可用": "Pool proxy terikat atau node terpilih tidak tersedia",
+  "无法打开目录选择器": "Tidak bisa membuka pemilih folder",
+  "下载目录路径包含不支持的字符": "Path folder unduhan mengandung karakter yang tidak didukung",
+  "仅账号管理页可以选择下载目录": "Hanya halaman Pengelola Akun yang dapat memilih folder unduhan",
+  "当前平台不支持选择下载目录": "Memilih folder unduhan tidak didukung di platform ini",
+  "订阅节点缺少本地端口": "Node langganan tidak memiliki port lokal",
+  "无法获取下载目录": "Tidak bisa menemukan direktori unduhan",
+  "等待页面预热连接后自动发送…": "Menunggu halaman dipanaskan sebelum mengirim…",
+  "等待页面就绪，正在重试发送…": "Menunggu halaman siap, mencoba kirim lagi…",
+  "Dot 网页模式仅支持桌面端": "Mode web Dot hanya didukung di desktop",
+  "已在等待当前 Cue 账号的浏览器授权": "Sudah menunggu otorisasi browser untuk akun Cue ini",
+  "等待浏览器授权超过 10 分钟，请重新登录": "Otorisasi browser kehabisan waktu setelah 10 menit, masuk lagi",
+  "Hark 授权已失效，请返回登录页重试": "Otorisasi Hark kedaluwarsa, kembali ke halaman masuk dan coba lagi",
+  "Hark 授权回调缺少有效凭据": "Callback otorisasi Hark tidak memiliki kredensial yang valid",
+  "Hark 登录回调校验失败，请重新登录": "Verifikasi callback masuk Hark gagal, masuk lagi",
+  "写入账号 Cookie 中断": "Terganggu saat menulis cookie akun",
+  "写入账号 Cookie 超时": "Kehabisan waktu saat menulis cookie akun",
+  "读取账号 Cookie 失败": "Gagal membaca cookie akun",
+  "读取账号 Cookie 中断": "Terganggu saat membaca cookie akun",
+  "读取账号 Cookie 超时": "Kehabisan waktu saat membaca cookie akun",
+  "请至少开启「系统弹窗通知」或「提示音」中的一项": "Aktifkan minimal salah satu: Notifikasi Popup Desktop atau Peringatan Suara",
+  "拉取订阅超时，请检查网络连接或代理设置": "Pengambilan langganan kehabisan waktu. Periksa koneksi jaringan atau pengaturan proxy.",
+};
+
 const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[]) => string]> = [
   [/^(.+?)\s*·\s*每日$/, (_, p) => `${tBackend(p)} · Daily`],
   [/^(.+?)\s*·\s*每月$/, (_, p) => `${tBackend(p)} · Monthly`],
@@ -492,18 +822,138 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
   [/^已将\s*(\d+)\s*个账号切回网页端模式$/, (_, n) => `Switched ${n} accounts back to web view mode`],
 ];
 
+const BACKEND_PATTERN_RULES_ID: ReadonlyArray<readonly [RegExp, (...args: string[]) => string]> = [
+  [/^(.+?)\s*·\s*每日$/, (_, p) => `${tBackend(p)} · Harian`],
+  [/^(.+?)\s*·\s*每月$/, (_, p) => `${tBackend(p)} · Bulanan`],
+  [/^(?:已使用|已用)\s*(\d+(?:\.\d+)?)%$/, (_, pct) => `Terpakai ${pct}%`],
+  [/^已用\s*(.+?)\s*\/\s*(.+)$/, (_, u, total) => `Terpakai ${u} / ${total}`],
+  [/^(\d+(?:\.\d+)?)%（剩余\s*(.+?)）$/, (_, pct, rem) => `${pct}% (${rem} tersisa)`],
+  [/^剩余\s*(\d+(?:\.\d+)?)%$/, (_, pct) => `${pct}% tersisa`],
+  [/^剩余(?:额度)?\s*(.+)$/, (_, rem) => `${rem} tersisa`],
+  [/^余\s*(.+?)\s*积分$/, (_, rem) => `${rem} kredit tersisa`],
+  [/^余\s*(.+)$/, (_, rem) => `${rem} tersisa`],
+  [/^(.+?)\s*积分$/, (_, n) => `${n} kredit`],
+  [/^Credits 余额\s*(.+)$/, (_, bal) => `Kredit: ${bal}`],
+  [/^当前\s*(.+?)\s*\/\s*(.+)$/, (_, cur, max) => `${cur} / ${max}`],
+  [/^今天\s*(.+?)\s*重置$/, (_, tm) => `Reset hari ini ${tm}`],
+  [/^明天\s*(.+?)\s*重置$/, (_, tm) => `Reset besok ${tm}`],
+  [/^(?:将在\s*)?(\d{4})年(\d{1,2})月(\d{1,2})日(?:\s*([0-9:]+))?\s*重置$/, (_, y, m, d, tm) => (tm ? `Reset ${y}-${m}-${d} ${tm}` : `Reset ${y}-${m}-${d}`)],
+  [/^(?:将在\s*)?(\d{1,2})月(\d{1,2})日(?:\s*([0-9:]+))?\s*重置$/, (_, m, d, tm) => (tm ? `Reset ${m}/${d} ${tm}` : `Reset ${m}/${d}`)],
+  [/^(?:每周限额将在|周限额重置时间[:：]?|将在)\s*(.+?)\s*重置$/, (_, val) => `Reset ${val}`],
+  [/^(?:每周限额将在|周限额重置时间[:：]?|将在)\s*(.+)$/, (_, val) => `Reset ${val}`],
+  [/^约\s*(\d+)\s*天后重置$/, (_, d) => `Reset dalam ~${d} hari`],
+  [/^约\s*(\d+)\s*小时\s*(\d+)\s*分\s*后重置$/, (_, h, m) => `Reset dalam ~${h} jam ${m} menit`],
+  [/^约\s*(\d+)\s*小时后重置$/, (_, h) => `Reset dalam ~${h} jam`],
+  [/^约\s*(\d+)\s*分钟后重置$/, (_, m) => `Reset dalam ~${m} menit`],
+  [/^(.+?)\s*重置$/, (_, tm) => `Reset ${tm}`],
+  [/^周期[:：]\s*(.+)$/, (_, period) => `Periode: ${period}`],
+  [/^有效期至\s*(.+)$/, (_, d) => `Berlaku hingga ${d}`],
+  [/^(.+?)额度$/, (_, name) => `${tBackend(name)} kuota`],
+  [/^已开启自动同步（每\s*(\d+)\s*分钟\s*\/\s*登录变更即时触发）$/, (_, mins) => `Sinkronisasi otomatis aktif (setiap ${mins} mnt / langsung saat masuk)`],
+  [/^已开启自动同步（每\s*(\d+)\s*分钟）$/, (_, mins) => `Sinkronisasi otomatis aktif (setiap ${mins} mnt)`],
+  [/^(启动|恢复)检查：本地已是最新$/, (_, phase) => `${phase === "启动" ? "Mulai" : "Lanjutkan"} pemeriksaan: sudah terbaru`],
+  [
+    /^(启动|恢复)已自动合并（新增\s*(\d+)\s*\/\s*更新\s*(\d+)\s*账号(?:\s*\/\s*同步\s*(\d+)\s*登录态)?）$/,
+    (_, phase, a, u, c) =>
+      `${phase === "启动" ? "Mulai" : "Lanjutkan"} penggabungan otomatis (+${a} ditambahkan, ${u} diperbarui${c ? `, ${c} sesi` : ""})`,
+  ],
+  [/^已注册并登录自建账号\s+(.+)$/, (_, u) => `Terdaftar dan masuk sebagai ${u}`],
+  [/^已登录自建账号\s+(.+)$/, (_, u) => `Masuk sebagai ${u}`],
+  [/^已同步\s*(\d+)\s*条最新消息与变更$/, (_, n) => `Disinkronkan ${n} pesan baru dan pembaruan`],
+  [/^自建同步连接成功，云端已有快照（版本\s*#(\d+)）$/, (_, rev) => `Sinkronisasi mandiri terhubung; snapshot jarak jauh ditemukan (v${rev})`],
+  [/^Muse VM 状态异常 \(([^)]+)\)，回退 WebView$/, (_, s) => `Status VM Muse tidak normal (${s}); kembali ke WebView`],
+  [/^(启动|恢复)自动拉取跳过：(.*)$/, (_, phase, reason) => `${phase === "启动" ? "Mulai" : "Lanjutkan"} penarikan otomatis dilewati: ${tBackend(reason)}`],
+  [/^(启动|恢复)自动合并失败：(.*)$/, (_, phase, reason) => `${phase === "启动" ? "Mulai" : "Lanjutkan"} penggabungan otomatis gagal: ${tBackend(reason)}`],
+  [
+    /^同步完成：新增\s*(\d+)\s*个账号，更新\s*(\d+)\s*个账号，写入\s*(\d+)\s*个账号登录态(?:，合并\s*(\d+)\s*个代理池)?(?:，代理池启动失败（(.*?)）)?(?:，(\d+)\s*个账号登录态写入失败（(.*)）)?$/,
+    (_, a, u, c, pools, proxyErr, failCnt, failErr) =>
+      `Disinkronkan: +${a} ditambahkan, ${u} diperbarui, ${c} sesi ditulis${pools ? `, ${pools} kumpulan proxy digabungkan` : ""}${proxyErr ? `, gagal memulai kumpulan proxy (${tBackend(proxyErr)})` : ""}${failCnt ? `, ${failCnt} gagal (${tBackend(failErr || "")})` : ""}`,
+  ],
+  [/^自动(上传|加密|解密|同步打包)失败：(.*)$/, (_, kind, reason) => {
+    const map: Record<string, string> = { "上传": "unggah", "加密": "enkripsi", "解密": "dekripsi", "同步打包": "pengemasan" };
+    return `${map[kind] ?? "sinkronisasi"} otomatis gagal: ${tBackend(reason)}`;
+  }],
+  [/^已同步 Cue Agent\/角色列表（共\s*(\d+)\s*个）$/, (_, count) => `Peran Cue disinkronkan (${count} total)`],
+  [/^已为「(.+?)」开启原生轻量单聊，已释放网页视图$/, (_, alias) => `Obrolan ringan diaktifkan untuk "${alias}" dan tampilan web dilepas`],
+  [/^已将「(.+?)」切换回网页端模式$/, (_, alias) => `"${alias}" dikembalikan ke tampilan web`],
+  [/^已为「(.+?)」刷新代理会话 IP$/, (_, alias) => `IP sesi proxy untuk "${alias}" dirotasi`],
+  [/^已切换 Cue 角色：(.+)$/, (_, name) => `Peran Cue diganti: ${name}`],
+  [/^已切换到话题：(.+)$/, (_, title) => `Topik diganti: ${title}`],
+  [/^已归档并开启新的\s*(.+?)\s*对话$/, (_, name) => `Diarsipkan dan memulai obrolan ${tBackend(name)} baru`],
+  [/^已添加自定义隔离站点「(.+?)」$/, (_, name) => `Situs kustom "${name}" ditambahkan`],
+  [/^已删除自定义站点「(.+?)」$/, (_, name) => `Situs kustom "${name}" dihapus`],
+  [/^已导出对话记录至下载目录：(.+)$/, (_, file) => `Obrolan diekspor ke Unduhan: ${file}`],
+  [/^已导出抓包诊断（(\d+)\s*条请求\/帧，(\d+)\s*条脚本线索）：(.+)$/, (_, r, s, p) => `Diagnostik diekspor (${r} permintaan/frame, ${s} petunjuk skrip): ${p}`],
+  [/^Cloudflare 槽位 \[(.+?)\] 连接成功，已检测到云端备份$/, (_, slot) => `Terhubung ke slot Cloudflare [${slot}]; cadangan jarak jauh ditemukan`],
+  [/^Cloudflare 槽位 \[(.+?)\] 可用（尚无数据，上传后将自动绑定此口令）$/, (_, slot) => `Slot Cloudflare [${slot}] siap (kosong; unggahan pertama mengikat token ini)`],
+  [/^GitHub Gist 连接成功，已检测到文件\s*(.+)$/, (_, file) => `Terhubung ke GitHub Gist; file ditemukan ${file}`],
+  [/^GitHub Gist 连接成功（尚未包含\s*(.+?)，上传后将写入）$/, (_, file) => `Terhubung ke GitHub Gist (${file} belum ditemukan; akan dibuat saat mengunggah)`],
+  [/^GitHub Token 验证通过（(.+?)），首次上传将自动创建私有 Gist$/, (_, login) => `Token GitHub terverifikasi (${login}); unggahan pertama akan membuat Gist privat`],
+  [/^(打开独立会话页面失败|连接云同步服务失败|页面加载失败|OpenAI 授权失败|拉起系统浏览器完成 Google 授权失败|拉起系统浏览器失败|Hark 授权失败|写入 Cookie 失败|读取账号 Cookie 失败|访问 Windows WebView2 失败|提交账号记录写盘失败|下载更新包失败|网络请求失败|拉取交流群配置失败|加密上传失败|上传到 Cloudflare 槽位失败|上传到 GitHub Gist 失败|上传到 HTTP 端点失败|从 GitHub Gist 拉取失败|从 Cloudflare 槽位拉取失败|从 HTTP 端点拉取失败|构造 WS 请求失败|连接实时同步通道失败|创建媒体缓存目录失败|写入下载媒体失败|序列化增量事件失败|编码增量事件失败|编码加密附件失败|Muse lease-vm 失败|无法创建临时下载目录|代理配置未就绪)[:：]?\s*(.*)$/, (_, prefix, rest) => {
+    const labelMap: Record<string, string> = {
+      "打开独立会话页面失败": "Gagal membuka sesi",
+      "连接云同步服务失败": "Gagal terhubung ke sinkronisasi cloud",
+      "页面加载失败": "Gagal memuat halaman",
+      "OpenAI 授权失败": "Autentikasi OpenAI gagal",
+      "拉起系统浏览器完成 Google 授权失败": "Gagal membuka browser sistem untuk masuk Google",
+      "拉起系统浏览器失败": "Gagal membuka browser sistem",
+      "Hark 授权失败": "Otorisasi Hark gagal",
+      "写入 Cookie 失败": "Gagal menulis cookie",
+      "读取账号 Cookie 失败": "Gagal membaca cookie akun",
+      "访问 Windows WebView2 失败": "Gagal mengakses Windows WebView2",
+      "提交账号记录写盘失败": "Gagal menyimpan data akun",
+      "下载更新包失败": "Gagal mengunduh pembaruan",
+      "网络请求失败": "Permintaan jaringan gagal",
+      "拉取交流群配置失败": "Gagal mengambil info komunitas",
+      "加密上传失败": "Unggahan terenkripsi gagal",
+      "上传到 Cloudflare 槽位失败": "Unggahan Cloudflare gagal",
+      "上传到 GitHub Gist 失败": "Unggahan GitHub Gist gagal",
+      "上传到 HTTP 端点失败": "Unggahan ke endpoint HTTP gagal",
+      "从 GitHub Gist 拉取失败": "Penarikan GitHub Gist gagal",
+      "从 Cloudflare 槽位拉取失败": "Penarikan Cloudflare gagal",
+      "从 HTTP 端点拉取失败": "Penarikan dari endpoint HTTP gagal",
+      "构造 WS 请求失败": "Gagal membuat permintaan WebSocket",
+      "连接实时同步通道失败": "Gagal terhubung ke kanal sinkronisasi realtime",
+      "创建媒体缓存目录失败": "Gagal membuat direktori cache media",
+      "写入下载媒体失败": "Gagal menulis media yang diunduh",
+      "序列化增量事件失败": "Gagal menserialisasi event inkremental",
+      "编码增量事件失败": "Gagal mengodekan event inkremental",
+      "编码加密附件失败": "Gagal mengodekan lampiran terenkripsi",
+      "Muse lease-vm 失败": "Gagal lease-vm Muse",
+      "无法创建临时下载目录": "Gagal membuat direktori unduhan sementara",
+      "代理配置未就绪": "Konfigurasi proxy belum siap",
+    };
+    const head = labelMap[prefix] ?? "Operasi gagal";
+    return rest ? `${head}: ${tBackend(rest)}` : head;
+  }],
+  [/^(?:ChatGPT|Cue) 登录已失效 \(HTTP (\d+)\)$/, (_, code) => `Sesi masuk berakhir (HTTP ${code})`],
+  [/^小豆(?:会话|登录态)已失效\s*\(([^)]+)\)$/, (_, code) => `Sesi Xiaodou berakhir (${code})`],
+  [/^(.+?)（HTTP\s*(\d+)）$/, (_, msg, code) => `${tBackend(msg)} (HTTP ${code})`],
+  [/^(.+?)\s*\(HTTP\s*(\d+)\)$/, (_, msg, code) => `${tBackend(msg)} (HTTP ${code})`],
+  [/^解析上传附件「(.+?)」失败[:：]\s*(.*)$/, (_, name, err) => `Gagal mengurai lampiran "${name}": ${tBackend(err)}`],
+  [/^缓存上传附件「(.+?)」失败[:：]\s*(.*)$/, (_, name, err) => `Gagal menyimpan lampiran "${name}" ke cache: ${tBackend(err)}`],
+  [/^读取缓存媒体失败[:：]\s*(.*)$/, (_, err) => `Gagal membaca media cache: ${tBackend(err)}`],
+  [/^保存文件失败[:：]\s*(.*)$/, (_, err) => `Gagal menyimpan file: ${tBackend(err)}`],
+  [/^指挥派单\s*·\s*R(\d+)$/, (_, r) => `Penugasan Komandan · R${r}`],
+  [/^已将\s*(\d+)\s*个账号切换为原生轻量模式$/, (_, n) => `${n} akun dialihkan ke mode ringan bawaan`],
+  [/^已将\s*(\d+)\s*个账号切回网页端模式$/, (_, n) => `${n} akun dikembalikan ke mode tampilan web`],
+];
+
 export function tBackend(source: string): string {
-  if (language !== "en" || !source || !CJK_RE.test(source)) {
+  if (language === "zh-CN" || !source || !CJK_RE.test(source)) {
     return source;
   }
   const trimmed = source.trim();
-  if (Object.hasOwn(translations, trimmed)) {
-    return translations[trimmed];
+  const dict = translationsByLanguage[language];
+  if (Object.hasOwn(dict, trimmed)) {
+    return dict[trimmed];
   }
-  if (Object.hasOwn(BACKEND_EXACT_EN, trimmed)) {
-    return BACKEND_EXACT_EN[trimmed];
+  const exact = language === "id" ? BACKEND_EXACT_ID : BACKEND_EXACT_EN;
+  if (Object.hasOwn(exact, trimmed)) {
+    return exact[trimmed];
   }
-  for (const [re, formatter] of BACKEND_PATTERN_RULES) {
+  const rules = language === "id" ? BACKEND_PATTERN_RULES_ID : BACKEND_PATTERN_RULES;
+  for (const [re, formatter] of rules) {
     const match = trimmed.match(re);
     if (match) {
       return formatter(...match);
